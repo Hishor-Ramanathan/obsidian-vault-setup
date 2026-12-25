@@ -3,13 +3,45 @@
   "addToContextMenu": true,
   "createInstanceNearExistingOnes": true,
   "errorNoticeTimeout": 0,
+  "experiments": {},
   "exposeInternalModules": true,
   "focusOnNewInstance": true,
   "hideStatusBar": "focused",
   "showTerminalTabPrefix": false,
+  "tabStatus": "animated",
   "interceptKeysWhenFocused": true,
   "interceptLogging": true,
   "keymappings": [
+    {
+      "action": "ignore",
+      "actionArg": null,
+      "alt": false,
+      "ctrl": true,
+      "key": "c",
+      "meta": false,
+      "platform": "win32",
+      "shift": false
+    },
+    {
+      "action": "ignore",
+      "actionArg": null,
+      "alt": false,
+      "ctrl": true,
+      "key": "v",
+      "meta": false,
+      "platform": "win32",
+      "shift": false
+    },
+    {
+      "action": "sendHexCode",
+      "actionArg": "03",
+      "alt": false,
+      "ctrl": true,
+      "key": "C",
+      "meta": false,
+      "platform": "win32",
+      "shift": true
+    },
     {
       "action": "sendEscapeSequence",
       "actionArg": "\r",
@@ -140,6 +172,7 @@
   "pinNewInstance": true,
   "preferredRenderer": "webgl",
   "prewarmConPty": true,
+  "windowsTerminalConsoleHost": true,
   "pythonExecutable": "",
   "defaultProfile": null,
   "terminalOptions": {

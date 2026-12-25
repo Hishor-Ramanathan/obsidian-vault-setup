@@ -9,7 +9,16 @@
     "useAttachmentIcons": true,
     "useDailyNoteIcons": true,
     "dailyNoteIcon": "calendar-days",
-    "customFileIcons": [],
+    "customFileIcons": [
+      {
+        "file": "Projects/Projects.md",
+        "icon": "folder-kanban"
+      },
+      {
+        "file": "Essentials/Habits/Habits.md",
+        "icon": "repeat"
+      }
+    ],
     "iconSize": 16,
     "iconColor": "accent",
     "showRibbonButton": true,

@@ -59,4 +59,4 @@ views:
       - file.name
       - formula.added
       - formula.updated
-newItemFolder: 2 Knowledge Base/3 Summaries/Books
+newItemFolder: Notes

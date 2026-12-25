@@ -39,6 +39,14 @@ movement is itself the finding:
 5. **Signals.** `python .claude/scripts/nudge.py --all --dry-run`. Same ranking as
    `/brief`, one model.
 
+6. **Writing, after the work is written.** Run the `writing-teacher` skill on the texts he
+   wrote this week (journal entries, notes he authored; not `source: claude`). Max 3
+   patterns, checked against `System/Writing Teacher.md`. Once a week, never while he works.
+
+7. **Next week.** `list_events` for the coming 7 days and tasks due in them: what is coming.
+   Then ask him for his goals for the week. **He writes them**, in his words; you only name
+   collisions (a goal with no free slot, an exam he did not mention).
+
 ## Output
 
 One line per area, then one short block:
@@ -51,7 +59,11 @@ Body       Deep Work 3/7, Meditate 0/7 - last logged <date>
 Money      ...
 
 Slipped    <the one thing that keeps not happening, named, with dates>
+Writing    <max 3 patterns, or "no new text this week">
+Coming     <the 2-3 fixed things next week>
 ```
+
+Then the question for his goals.
 
 ## Rules
 

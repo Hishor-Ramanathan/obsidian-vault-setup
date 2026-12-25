@@ -1,0 +1,35 @@
+formulas:
+  cover: link("System/Attachments/Covers/" + file.basename + ".png")
+views:
+  - type: cards
+    name: Folien
+    filters:
+      and:
+        - file.inFolder("Sources/Generative KI - Agentensysteme")
+        - file.ext == "pdf"
+    order:
+      - file.name
+    sort:
+      - property: file.name
+        direction: ASC
+    image: formula.cover
+    imageFit: contain
+    imageAspectRatio: 0.6
+  - type: table
+    name: Material
+    filters:
+      and:
+        - or:
+            - file.inFolder("Sources/Generative KI - Agentensysteme")
+            - and:
+                - file.inFolder("Projects/Generative KI - Agentensysteme")
+                - file.name.endsWith(".notebook.md")
+        - file.ext != "zip"
+        - '!file.inFolder("System")'
+    order:
+      - file.name
+      - file.ext
+      - file.mtime
+    sort:
+      - property: file.name
+        direction: ASC

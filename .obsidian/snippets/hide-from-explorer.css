@@ -1,0 +1,13 @@
+/* Hide files that must stay at the vault root but are not notes: Claude's, and plugin folders
+   whose path is hard-coded (FineNotes recreates "FineNotes assets" at the root, 2026-11-04). */
+.nav-file:has(> .nav-file-title[data-path="CLAUDE.md"]),
+.nav-folder:has(> .nav-folder-title[data-path=".claude"]),
+.nav-folder:has(> .nav-folder-title[data-path=".claudian"]),
+.nav-folder:has(> .nav-folder-title[data-path="FineNotes assets"]) {
+  display: none;
+}
+
+/* Overseer session logs ("<Project> Session.md"): listed in System/Sessions.base in the right sidebar instead. */
+.nav-file:has(> .nav-file-title[data-path$=" Session.md"]) {
+  display: none;
+}

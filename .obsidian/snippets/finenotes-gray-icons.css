@@ -1,0 +1,5 @@
+/* FineNotes marks notebooks in the explorer with the accent colour (royal blue), the same as
+   the Notes folder. Grey says "notebook" without clashing with the folder colours (2026-11-07). */
+.goodobsidian-explorer-icon.is-notebook {
+  color: var(--ctp-overlay1, var(--text-muted));
+}

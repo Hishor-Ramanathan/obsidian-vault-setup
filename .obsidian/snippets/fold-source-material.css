@@ -1,0 +1,11 @@
+/* Course material is reached through each module's .base, not the file explorer. */
+
+/* Sources/ stays visible as a folder but never unfolds. */
+.nav-folder:has(> .nav-folder-title[data-path="Sources"]) > .nav-folder-children {
+  display: none;
+}
+
+/* Inside Projects/, hide the per-file source notes. FineNotes notebooks stay visible: they are worked in daily. */
+.nav-file:has(> .nav-file-title[data-path^="Projects/"][data-path$="(Source).md"]) {
+  display: none;
+}

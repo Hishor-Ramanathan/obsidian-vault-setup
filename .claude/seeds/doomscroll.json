@@ -1,5 +1,7 @@
 {
   "settings": {
+    "id": "01a1abb9-3120-76cb-ba5c-ff4d520a04ed",
+    "name": "Default feed",
     "batchSize": 20,
     "infiniteScroll": true,
     "headerScrollsWithFeed": false,
@@ -24,6 +26,8 @@
       "banner"
     ],
     "frontmatterBeforeProps": [],
-    "frontmatterAfterProps": []
+    "frontmatterAfterProps": [],
+    "additionalFeeds": [],
+    "legacyFeedIds": {}
   }
 }

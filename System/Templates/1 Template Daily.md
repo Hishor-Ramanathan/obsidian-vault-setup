@@ -27,22 +27,16 @@ if (root !== -1) {
 -%>
 ---
 note_type: Daily
-created: <% tp.date.now('YYYY-MM-DD') %>
+created: <% tp.date.now('YYYY-MM-DD', 0, tp.file.title, 'DD.MM.YYYY') %>
 experienced:
 rating:
 time_focused:
 ---
 
-[[<% tp.date.now("DD.MM.YYYY", -1) %>|Yesterday]] | [[<% tp.date.now("DD.MM.YYYY", 1) %>|Tomorrow]]
+[[<% tp.date.now("DD.MM.YYYY", -1, tp.file.title, "DD.MM.YYYY") %>|Yesterday]] | [[<% tp.date.now("DD.MM.YYYY", 1, tp.file.title, "DD.MM.YYYY") %>|Tomorrow]]
 
-#### Goals
-- [ ] 
+```cockpit-today
+```
 
-#### To Dos
-- [ ] 
+## Notes
 
-
-## Learning Journal
-
-
-### Pomodoro

@@ -19,7 +19,7 @@ if (kind === "course") {
   noteType = "Course";
   props = "";
   filter = `note.course == "[[${name}]]"\n        - note.note_type != "Course"`;
-  crumb = `[[Home]] › ${name}`;
+  crumb = "";
 
 } else if (kind === "subject") {
   const courses = V.getMarkdownFiles()
@@ -30,13 +30,13 @@ if (kind === "course") {
   noteType = "Subject";
   props = `course: "[[${course}]]"\n`;
   filter = `note.subject == "[[${name}]]"`;
-  crumb = `[[Home]] › [[${course}]] › ${name}`;
+  crumb = `[[${course}]] › ${name}\n\n`;
 
 } else {
   noteType = "Hub";
   props = `project: "[[${name}]]"\n`;
   filter = `note.project == "[[${name}]]"\n        - note.note_type != "Hub"`;
-  crumb = `[[Home]] › ${name}`;
+  crumb = "";
 }
 
 if (V.getAbstractFileByPath(`Projects/${name}.md`)) { new Notice(`"${name}" already exists`); return; }
@@ -64,9 +64,7 @@ const hub = await V.create(`Projects/${name}.md`,
 note_type: ${noteType}
 ${props}---
 
-${crumb}
-
-## Notes
+${crumb}## Notes
 
 ![[${name}.base]]
 `);

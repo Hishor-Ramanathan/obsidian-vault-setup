@@ -1,0 +1,60 @@
+views:
+  - type: table
+    name: Credits by area
+    filters:
+      and:
+        - note.note_type == "Subject"
+        - note.ects > 0
+        - '!file.inFolder("System")'
+    groupBy:
+      property: category
+      direction: ASC
+    order:
+      - file.name
+      - ects
+      - status
+    sort:
+      - property: status
+        direction: ASC
+    summaries:
+      ects: Sum
+  - type: table
+    name: Passed
+    filters:
+      and:
+        - note.note_type == "Subject"
+        - note.status == "Done"
+        - '!file.inFolder("System")'
+    order:
+      - file.name
+      - category
+      - ects
+    summaries:
+      ects: Sum
+  - type: table
+    name: This semester
+    filters:
+      and:
+        - note.note_type == "Subject"
+        - note.status == "In Progress"
+        - '!file.inFolder("System")'
+    order:
+      - file.name
+      - category
+      - ects
+    summaries:
+      ects: Sum
+  - type: table
+    name: Exams
+    filters:
+      and:
+        - note.note_type == "Subject"
+        - note.exam
+        - '!file.inFolder("System")'
+    order:
+      - file.name
+      - due
+      - exam
+    sort:
+      - property: due
+        direction: ASC

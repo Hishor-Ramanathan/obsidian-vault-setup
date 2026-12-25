@@ -1,0 +1,16 @@
+views:
+  - type: table
+    name: Material
+    filters:
+      and:
+        - or:
+            - note.project == "[[BWL]]"
+            - note.project == "BWL"
+        - '!file.inFolder("System")'
+        - note.note_type != "Hub"
+    order:
+      - file.name
+      - description
+    sort:
+      - property: file.name
+        direction: ASC

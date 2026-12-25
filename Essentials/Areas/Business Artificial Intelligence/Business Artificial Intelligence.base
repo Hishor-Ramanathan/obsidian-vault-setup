@@ -13,4 +13,17 @@ views:
       - note_type
       - formula.added
       - formula.updated
+  - type: table
+    name: Documents
+    filters:
+      and:
+        - file.inFolder("Sources/Business Artificial Intelligence")
+        - '!file.inFolder("System")'
+    order:
+      - file.name
+      - file.ext
+      - formula.updated
+    sort:
+      - property: file.name
+        direction: ASC
 newItemFolder: Notes

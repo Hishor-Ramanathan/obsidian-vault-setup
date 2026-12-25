@@ -6,6 +6,7 @@
     "emojiStyle": "native",
     "iconColor": null,
     "recentlyUsedIcons": [
+      "LiSquareLibrary",
       "LiBook"
     ],
     "recentlyUsedIconsSize": 5,
@@ -82,8 +83,16 @@
     "iconName": "LiLibrary",
     "iconColor": "#e5c07b"
   },
-  "Essentials/Business Artificial Intelligence": {
-    "iconName": "LiBook",
+  "Pre-Processed": {
+    "iconName": "LiSparkles",
+    "iconColor": "#61afef"
+  },
+  "Essentials/Areas": {
+    "iconName": "LiSquareLibrary",
     "iconColor": "#e5c07b"
+  },
+  "Reading": {
+    "iconName": "LiBookOpen",
+    "iconColor": "#b4a48a"
   }
 }

@@ -23,11 +23,11 @@
   "word-count": true,
   "slides": false,
   "audio-recorder": false,
-  "workspaces": false,
+  "workspaces": true,
   "file-recovery": true,
   "publish": false,
-  "sync": true,
+  "sync": false,
   "bases": true,
   "markdown-importer": false,
-  "webviewer": true
+  "webviewer": false
 }

@@ -1,0 +1,21 @@
+views:
+  - type: table
+    name: Material
+    filters:
+      and:
+        - or:
+            - file.inFolder("Sources/Unternehmensfinanzierung")
+            - and:
+                - file.inFolder("Projects/Unternehmensfinanzierung")
+                - file.name.endsWith(".notebook.md")
+        - file.ext != "xlsx"
+        - '!file.inFolder("System")'
+    order:
+      - file.name
+      - file.ext
+      - file.mtime
+    sort:
+      - property: file.name
+        direction: ASC
+    columnSize:
+      file.name: 386

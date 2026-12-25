@@ -1,9 +1,22 @@
-/* tree indent lines match each top-level folder's icon color (see obsidian-icon-folder data.json) */
-.nav-folder:has(> .nav-folder-title[data-path="Essentials"]) .nav-folder-children { border-left-color: #e5c07b !important; }
-.nav-folder:has(> .nav-folder-title[data-path="Notes"]) .nav-folder-children { border-left-color: #4169e1 !important; }
-.nav-folder:has(> .nav-folder-title[data-path="Projects"]) .nav-folder-children { border-left-color: #98c379 !important; }
-.nav-folder:has(> .nav-folder-title[data-path="Journal"]) .nav-folder-children { border-left-color: #e06c75 !important; }
-.nav-folder:has(> .nav-folder-title[data-path="Inbox"]) .nav-folder-children { border-left-color: #d19a66 !important; }
-.nav-folder:has(> .nav-folder-title[data-path="System"]) .nav-folder-children { border-left-color: #7f848e !important; }
-.nav-folder:has(> .nav-folder-title[data-path="Excalidraw"]) .nav-folder-children { border-left-color: #c678dd !important; }
-.nav-folder:has(> .nav-folder-title[data-path="Sources"]) .nav-folder-children { border-left-color: #56b6c2 !important; }
+/* Tree indent line and collapse arrow take each top-level folder's icon color
+   (colors from obsidian-icon-folder data.json; add a line here when a folder gets a new color).
+   Subfolders inherit --folder-c from their top-level folder. */
+.nav-folder:has(> .nav-folder-title[data-path="Essentials"])    { --folder-c: #e5c07b; }
+.nav-folder:has(> .nav-folder-title[data-path="Notes"])         { --folder-c: #4169e1; }
+.nav-folder:has(> .nav-folder-title[data-path="Projects"])      { --folder-c: #98c379; }
+.nav-folder:has(> .nav-folder-title[data-path="Journal"])       { --folder-c: #e06c75; }
+.nav-folder:has(> .nav-folder-title[data-path="Inbox"])         { --folder-c: #d19a66; }
+.nav-folder:has(> .nav-folder-title[data-path="System"])        { --folder-c: #7f848e; }
+.nav-folder:has(> .nav-folder-title[data-path="Excalidraw"])    { --folder-c: #c678dd; }
+.nav-folder:has(> .nav-folder-title[data-path="Sources"])       { --folder-c: #56b6c2; }
+.nav-folder:has(> .nav-folder-title[data-path="Pre-Processed"]) { --folder-c: #61afef; }
+.nav-folder:has(> .nav-folder-title[data-path="Reading"])       { --folder-c: #b4a48a; }
+
+.nav-folder .nav-folder-children {
+  border-left-color: var(--folder-c, var(--nav-indentation-guide-color)) !important;
+  border-inline-start-color: var(--folder-c, var(--nav-indentation-guide-color)) !important;
+}
+.nav-folder .nav-folder-title .collapse-icon,
+.nav-folder .nav-folder-title .collapse-icon svg {
+  color: var(--folder-c, var(--nav-collapse-icon-color)) !important;
+}

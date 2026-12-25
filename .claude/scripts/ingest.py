@@ -3,8 +3,15 @@
     python .claude/scripts/ingest.py                  # process Inbox/, print manifest
     python .claude/scripts/ingest.py --max-pages 20   # smaller batch (default 60)
     python .claude/scripts/ingest.py --finish x.pdf   # after the transcript is written
+    python .claude/scripts/ingest.py --finish BWL/x.pdf  # same, for a course file
     python .claude/scripts/ingest.py --figure x.pdf 12 "Endsley Model"  # page -> image
     python .claude/scripts/ingest.py --selftest       # temp vault, asserts, prints ok
+
+Where the note goes, chosen by where the file lies in Inbox/:
+- Inbox/x.pdf      -> Pre-Processed/x (Source).md, no project.
+- Inbox/BWL/x.pdf  -> Projects/BWL/x (Source).md with `project: "[[BWL]]"`. The subfolder
+  must name an existing Projects/ folder, or the file fails (a typo would misfile it).
+  Subfolders starting with `_` (_failed, _hold) are never read.
 
 Two paths, chosen per file:
 - Typed pdf/pptx/docx/epub: markitdown extracts the text and the script writes the
@@ -33,8 +40,9 @@ from pathlib import Path
 import pymupdf
 from markitdown import MarkItDown
 
-# ponytail: pre-flatten target. Phase 2 of the v2 spec changes this one line to "Notes".
-NOTES_DIR = "Notes"
+# Generated notes stay apart from the owner's own writing in Notes/ (owner's call, 2026-10-28).
+NOTES_DIR = "Pre-Processed"
+PROJECTS_DIR = "Projects"
 ATTACHMENTS_DIR = "System/Attachments"  # = attachmentFolderPath in .obsidian/app.json
 TYPED = {".pdf", ".pptx", ".docx", ".epub"}
 WORK = Path(tempfile.gettempdir()) / "vault-ingest"
@@ -51,12 +59,14 @@ BAD_TITLE_CHARS = set('\\/:*?"<>|[]#^')
 
 
 class RawFile:
-    """One file in Inbox/: what it is, how big, and its content fingerprint."""
+    """One file in Inbox/: what it is, how big, its content fingerprint, and its project."""
 
-    def __init__(self, path):
+    def __init__(self, path, inbox):
         self.path = path
         self.hash = hashlib.sha256(path.read_bytes()).hexdigest()
         self.note_name = "%s (Source).md" % path.stem
+        self.name = path.relative_to(inbox).as_posix()  # "x.pdf" or "BWL/x.pdf"
+        self.project = path.parent.name if path.parent != inbox else None
 
     @property
     def is_pdf(self):
@@ -119,8 +129,9 @@ class SourceNote:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(
             "---\nnote_type: Source\ncreated: %s\nsource: claude\n"
-            'source_file: "[[%s]]"\nsource_hash: %s\nproject:\ntags: []\n---\n\n%s\n'
-            % (date.today().isoformat(), raw.path.name, raw.hash, _escape_templater(body)),
+            'source_file: "[[%s]]"\nsource_hash: %s\nproject:%s\ndescription:\ntags: []\n---\n\n%s\n'
+            % (date.today().isoformat(), raw.path.name, raw.hash,
+               ' "[[%s]]"' % raw.project if raw.project else "", _escape_templater(body)),
             encoding="utf-8")
 
 
@@ -132,6 +143,7 @@ class Ingest:
         self.failed = self.inbox / "_failed"
         self.sources = vault / "Sources"
         self.notes = vault / NOTES_DIR
+        self.projects = vault / PROJECTS_DIR
         self.attachments = vault / ATTACHMENTS_DIR
         self.budget = max_pages
         self.report = {"written": [], "skipped": [], "transcribe": [],
@@ -139,17 +151,29 @@ class Ingest:
 
     def run(self):
         self.inbox.mkdir(exist_ok=True)
-        for path in sorted(p for p in self.inbox.iterdir() if p.is_file()):
+        for path in self._inbox_files():
             try:
-                self._process(RawFile(path))
+                self._process(RawFile(path, self.inbox))
             except Exception:
                 self._fail(path, traceback.format_exc())
         return self.report
 
+    def _inbox_files(self):
+        """Files in Inbox/ and one level of project subfolders; `_`-folders are skipped.
+        Markdown is left alone: Inbox/ is also where the owner captures his own notes."""
+        folders = [self.inbox] + sorted(d for d in self.inbox.iterdir()
+                                        if d.is_dir() and not d.name.startswith("_"))
+        return [p for folder in folders for p in sorted(folder.iterdir())
+                if p.is_file() and p.suffix.lower() != ".md"]
+
+    def _note_for(self, raw):
+        folder = self.projects / raw.project if raw.project else self.notes
+        return SourceNote(folder / raw.note_name)
+
     def finish(self, name):
         """Move a transcribed file out of Inbox/, but only once its note is current."""
-        raw = RawFile(self.inbox / name)
-        if not SourceNote(self.notes / raw.note_name).is_current(raw):
+        raw = RawFile(self.inbox / name, self.inbox)
+        if not self._note_for(raw).is_current(raw):
             raise SystemExit("No note with source_hash %s for %s yet." % (raw.hash[:8], name))
         self._archive(raw)
 
@@ -175,21 +199,24 @@ class Ingest:
         if raw.path.suffix.lower() not in TYPED:
             return self._fail(raw.path, "Unsupported format %r. Handled: %s."
                               % (raw.path.suffix, ", ".join(sorted(TYPED))))
-        note = SourceNote(self.notes / raw.note_name)
+        if raw.project and not (self.projects / raw.project).is_dir():
+            return self._fail(raw.path, "Inbox/%s/ names no folder in %s/; fix the folder name."
+                              % (raw.project, PROJECTS_DIR))
+        note = self._note_for(raw)
         if note.is_owners():
             return self._fail(raw.path, "%s exists without `source: claude`; it is the "
                                         "owner's note and is never overwritten." % note.path.name)
         if note.is_current(raw):
             self._archive(raw)
-            return self.report["skipped"].append(raw.path.name)
+            return self.report["skipped"].append(raw.name)
         pages = raw.pages()
         # A file bigger than the whole budget still runs alone, or it would never run.
         if pages > self.budget and self._spent_anything():
-            return self.report["deferred"].append(raw.path.name)
+            return self.report["deferred"].append(raw.name)
         self.budget -= pages
         if raw.is_handwritten():
             self.report["transcribe"].append({
-                "file": raw.path.name, "note": str(note.path), "source_hash": raw.hash,
+                "file": raw.name, "note": str(note.path), "source_hash": raw.hash,
                 "update": note.path.exists(), "pages": raw.render_pages()})
         else:
             note.write(raw, MarkItDown().convert(str(raw.path)).text_content.strip())
@@ -203,8 +230,8 @@ class Ingest:
         """Raw files in Sources/ are never deleted: a changed re-drop keeps the old one."""
         self.sources.mkdir(exist_ok=True)
         target = self.sources / raw.path.name
-        if target.exists() and RawFile(target).hash != raw.hash:
-            old = RawFile(target).hash[:8]
+        if target.exists() and RawFile(target, self.sources).hash != raw.hash:
+            old = RawFile(target, self.sources).hash[:8]
             target.rename(target.with_name("%s.%s%s" % (target.stem, old, target.suffix)))
         shutil.move(str(raw.path), str(target))
 
@@ -230,8 +257,10 @@ def _selftest():
         _make_pdf(inbox / "iPad.pdf", text="Wies ein Mensch auch ein Sprachmodel sind Impul",
                   producer="iOS Version 18.6.2 (Build 22G100) Quartz PDFContext")
         (inbox / "junk.xyz").write_text("?")
+        (inbox / "My thought.md").write_text("mine")
 
         report = Ingest(vault).run()
+        assert (inbox / "My thought.md").exists(), "the owner's own notes stay in Inbox/"
         note = vault / NOTES_DIR / "Typed (Source).md"
         text = note.read_text(encoding="utf-8")
         assert report["written"] == [str(note)], report
@@ -271,6 +300,26 @@ def _selftest():
         assert changed["written"] == [str(note)], changed
         assert "spacing beats cramming" in note.read_text(encoding="utf-8")
         assert len(list((vault / "Sources").glob("Typed*.pdf"))) == 2, "old raw file kept"
+
+        # A file in Inbox/<Project>/ lands in that project folder, linked to its hub.
+        (vault / PROJECTS_DIR / "BWL").mkdir(parents=True)
+        for folder in ("BWL", "BWLL", "_hold"):
+            (inbox / folder).mkdir()
+            _make_pdf(inbox / folder / "Slides.pdf", text="Value chain and KPIs, block three.")
+        course = Ingest(vault).run()
+        course_note = vault / PROJECTS_DIR / "BWL/Slides (Source).md"
+        assert course["written"] == [str(course_note)], course
+        assert 'project: "[[BWL]]"' in course_note.read_text(encoding="utf-8")
+        assert course["failed"] == ["Slides.pdf"] and (inbox / "_failed/Slides.pdf.log").exists()
+        assert (inbox / "_hold/Slides.pdf").exists(), "_-folders are never read"
+
+        _make_pdf(inbox / "BWL" / "Scan.pdf")
+        scan = next(job for job in Ingest(vault).run()["transcribe"] if job["file"] != "iPad.pdf")
+        assert scan["file"] == "BWL/Scan.pdf", scan
+        Path(scan["note"]).write_text("---\nsource: claude\nsource_hash: %s\n---\n"
+                                      % scan["source_hash"], encoding="utf-8")
+        Ingest(vault).finish(scan["file"])
+        assert (vault / "Sources/Scan.pdf").exists() and not (inbox / "BWL/Scan.pdf").exists()
     print("ok")
 
 

@@ -1,12 +1,34 @@
 {
   "collapse-filter": false,
-  "search": "",
+  "search": "-path:Journal -path:System -path:Sources -path:Inbox -path:Excalidraw -path:Pre-Processed -path:\"Projects/Archive\" -file:\"(Source)\" -file:\".notebook\"",
   "showTags": false,
   "showAttachments": false,
-  "hideUnresolved": false,
+  "hideUnresolved": true,
   "showOrphans": false,
   "collapse-color-groups": false,
-  "colorGroups": [],
+  "colorGroups": [
+    {
+      "query": "path:Notes",
+      "color": {
+        "a": 1,
+        "rgb": 4286945
+      }
+    },
+    {
+      "query": "path:Projects",
+      "color": {
+        "a": 1,
+        "rgb": 13346551
+      }
+    },
+    {
+      "query": "path:Essentials",
+      "color": {
+        "a": 1,
+        "rgb": 10937249
+      }
+    }
+  ],
   "collapse-display": false,
   "showArrow": false,
   "textFadeMultiplier": 0,
@@ -17,6 +39,6 @@
   "repelStrength": 10,
   "linkStrength": 1,
   "linkDistance": 250,
-  "scale": 0.18935395992150583,
+  "scale": 0.3849167414151985,
   "close": true
 }

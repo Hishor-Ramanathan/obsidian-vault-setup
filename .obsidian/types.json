@@ -3,7 +3,7 @@
     "aliases": "aliases",
     "cssclasses": "multitext",
     "tags": "tags",
-    "created": "datetime",
+    "created": "date",
     "note_type": "text",
     "status": "text",
     "org": "text",
@@ -21,6 +21,8 @@
     "pages": "number",
     "minutes": "number",
     "rating": "number",
-    "modified": "text"
+    "modified": "text",
+    "semester": "number",
+    "project": "text"
   }
 }

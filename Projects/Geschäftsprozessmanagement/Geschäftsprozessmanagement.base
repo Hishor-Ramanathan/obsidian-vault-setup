@@ -1,0 +1,77 @@
+filters:
+  and:
+    - or:
+        - note.project == "[[Geschäftsprozessmanagement]]"
+        - note.project == "Geschäftsprozessmanagement"
+    - '!file.inFolder("System")'
+    - note.note_type != "Hub"
+formulas:
+  lektion_label: if(note.lektion, "L" + note.lektion, "")
+views:
+  - type: cards
+    name: Prüfung
+    filters:
+      or:
+        - note.material == "Prüfung"
+        - note.material == "Mitschrift"
+    order:
+      - file.name
+      - material
+    sort:
+      - property: material
+        direction: DESC
+      - property: file.name
+        direction: ASC
+    image: note.cover
+    imageFit: contain
+  - type: cards
+    name: Folien
+    filters:
+      and:
+        - note.material == "Folien"
+    order:
+      - file.name
+      - formula.lektion_label
+    sort:
+      - property: lektion
+        direction: ASC
+      - property: file.name
+        direction: ASC
+    image: note.cover
+    imageFit: contain
+  - type: cards
+    name: Übungen
+    filters:
+      and:
+        - note.material == "Übung"
+    order:
+      - file.name
+      - formula.lektion_label
+    sort:
+      - property: lektion
+        direction: ASC
+      - property: file.name
+        direction: ASC
+    image: note.cover
+    imageFit: contain
+  - type: cards
+    name: Literatur
+    filters:
+      and:
+        - note.material == "Literatur"
+    order:
+      - file.name
+    image: note.cover
+    imageFit: contain
+  - type: table
+    name: Alles
+    order:
+      - file.name
+      - material
+      - formula.lektion_label
+    sort:
+      - property: lektion
+        direction: ASC
+      - property: file.name
+        direction: ASC
+newItemFolder: Notes

@@ -1,6 +1,6 @@
 ---
 name: ingest
-description: Turn files dropped into the vault's Inbox/ into notes - typed pdf/pptx/docx/epub become source notes, handwritten GoodNotes PDFs are transcribed verbatim. Use when the user asks to ingest, process the inbox, import course material or GoodNotes notes, or invokes /ingest.
+description: Turn files dropped into the vault's Inbox/ into notes - typed pdf/pptx/docx/epub become source notes, handwritten GoodNotes PDFs are transcribed verbatim, FineNotes scratch-pad pages each become a note with its own notebook. Use when the user asks to ingest, process the inbox, import course material or GoodNotes notes, or invokes /ingest.
 ---
 
 # Ingest
@@ -8,6 +8,12 @@ description: Turn files dropped into the vault's Inbox/ into notes - typed pdf/p
 The script does the mechanical part; you do the reading. It never calls an LLM.
 
 ## Steps
+
+0. **Where notes go.** `Inbox/x.pdf` → `Pre-Processed/`. `Inbox/BWL/x.pdf` → `Projects/BWL/`
+   with `project: "[[BWL]]"` already set; the subfolder must match a `Projects/` folder. Give
+   course files a unique, telling name first (`BWL 03 Folien Wertschöpfung.pdf`, not
+   `Folien zum Unterricht vom 28.30. Sept.pdf`): `Sources/` is flat, a twin name collides.
+   `.md` files in Inbox are the owner's captures and are never touched.
 
 1. **Run it.**
 
@@ -53,11 +59,48 @@ The script does the mechanical part; you do the reading. It never calls an LLM.
    Then move the raw file: `python .claude/scripts/ingest.py --finish "<file>"`. It
    refuses until the note carries the matching `source_hash`.
 
+2b. **FineNotes notebooks** (`*.notebook.md` in `Inbox/`, e.g. his scratch pad
+   `Inbox/Note/Note.notebook.md`). The script skips them; you do it by hand. Each page with
+   ink is one thought and becomes one note with its own notebook, so the note can grow
+   pages without shifting any other note's links:
+   - Read every page: `python .claude/scripts/finenotes.py read <nb> 1 2 ...` (FineNotes
+     skips empty pages). The OCR text inside the file is unreadable; use the PNGs.
+   - Ask him before dropping a page (a lone heading, a blank page); delete only on his yes.
+   - Per page, **last page first** (moving shifts the numbers of the pages after it):
+     `python .claude/scripts/finenotes.py split <nb> <page> "<Title>" Notes/Notebook`.
+     It moves the page with FineNotes' own "move to new notebook" (undo works in the app)
+     to `Notes/Notebook/<Title>/<Title>.notebook.md`. The scratch pad keeps a blank page.
+   - `<Title>` = his own heading on the page; no heading → a few of his words, and say so
+     in the report so he can rename it.
+   - Write `Notes/<Title>.md`. It is his thought, so `Notes/`, not `Pre-Processed/`:
+
+     ```
+     ---
+     note_type: Fleeting Note
+     created: YYYY-MM-DD
+     source_file: "[[<Title>.notebook]]"
+     description: Handschrift-Transkript FineNotes, Seite 1, wörtlich (Fehler belassen)
+     tags: []
+     ---
+
+     ## Page 1
+
+     ![[<Title>.notebook#page=1]]
+
+     <verbatim transcript, same rules as step 2>
+     ```
+
+   - Never touch a notebook outside `Inbox/`, and ask "Bist du gerade im Notebook?" first:
+     writing while he writes on the tablet makes a Syncthing conflict copy.
+
 3. **Tag and link** every note from `written` and `transcribe`:
    - `tags:` only from `System/Tags.md`. A tag that is missing goes into the report
      as a proposal. Never add it to the note or to `Tags.md`.
    - `project: "[[<Hub>]]"` only if that hub note exists. Otherwise propose it in the
      report.
+   - `description:` one line on what kind of file it is and what it covers ("Folien
+     Block 3: Wertschöpfung, KPIs"), so search and RAG know what is inside. A label,
+     never a summary of the content: the owner writes his own notes.
 
 4. **Rebuild the index.** `python .claude/scripts/wiki_index.py`
 
